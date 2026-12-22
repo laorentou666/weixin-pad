@@ -20,11 +20,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install qemu-user-static for ARM64 Bionic unit tests
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y qemu-user-static
-
       - name: Build, test, and package Magisk Zygisk module
         env:
           VERSION_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}

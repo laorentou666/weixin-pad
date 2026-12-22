@@ -22,6 +22,11 @@ detect_ndk_bin() {
     "${ANDROID_NDK_HOME:-}"
     "${ANDROID_NDK_ROOT:-}"
   )
+  if [ -d "/usr/local/lib/android/sdk/ndk" ]; then
+    for ndk_ver in /usr/local/lib/android/sdk/ndk/*; do
+      [ -d "$ndk_ver" ] && candidates+=("$ndk_ver")
+    done
+  fi
   for base in "${candidates[@]}"; do
     [ -n "$base" ] && [ -d "$base/toolchains/llvm/prebuilt" ] || continue
     for host_dir in "$base"/toolchains/llvm/prebuilt/*; do
@@ -51,20 +56,21 @@ export TMPDIR="$TMP_DIR"
 mkdir -p "$TMP_DIR" "$BUILD_DIR/stage" "$DIST_DIR"
 
 echo "=== [1/4] Building & running Bionic C++20 unit & COW integration tests ==="
-"$NDK_BIN/aarch64-linux-android26-clang++" \
-  -std=c++20 -O2 -Wall -Wextra -Werror -static \
-  "$SRC_DIR/tests/test_wxpad.cpp" \
-  -o "$BUILD_DIR/test_wxpad"
-
 HOST_ARCH="$(uname -m)"
-if [ "$HOST_ARCH" = "aarch64" ] || [ "$HOST_ARCH" = "arm64" ]; then
+if [ "$HOST_ARCH" = "x86_64" ] && [ -x "$NDK_BIN/x86_64-linux-android26-clang++" ]; then
+  "$NDK_BIN/x86_64-linux-android26-clang++" \
+    -std=c++20 -O2 -Wall -Wextra -Werror -static \
+    "$SRC_DIR/tests/test_wxpad.cpp" \
+    -o "$BUILD_DIR/test_wxpad"
   "$BUILD_DIR/test_wxpad" "$TMP_DIR"
-elif command -v qemu-aarch64-static >/dev/null 2>&1; then
-  qemu-aarch64-static "$BUILD_DIR/test_wxpad" "$TMP_DIR"
-elif command -v qemu-aarch64 >/dev/null 2>&1; then
-  qemu-aarch64 "$BUILD_DIR/test_wxpad" "$TMP_DIR"
 else
-  echo "  (Host arch is $HOST_ARCH without qemu-aarch64; static Bionic test binary compiled cleanly)"
+  "$NDK_BIN/aarch64-linux-android26-clang++" \
+    -std=c++20 -O2 -Wall -Wextra -Werror -static \
+    "$SRC_DIR/tests/test_wxpad.cpp" \
+    -o "$BUILD_DIR/test_wxpad"
+  if [ "$HOST_ARCH" = "aarch64" ] || [ "$HOST_ARCH" = "arm64" ]; then
+    "$BUILD_DIR/test_wxpad" "$TMP_DIR"
+  fi
 fi
 
 COMMON_CXXFLAGS=(
