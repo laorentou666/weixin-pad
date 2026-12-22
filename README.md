@@ -72,5 +72,3 @@ export ANDROID_NDK_HOME=/path/to/android-ndk
 ## 免责声明
 
 本项目仅供个人在自有设备上进行 Android 系统兼容性与多端协同技术研究学习使用，严禁用于任何违法违规或商业外挂用途。修改客户端运行环境可能违反目标应用服务协议并存在账号风控风险，使用者须自行评估并承担全部责任。
-
-友情支持：[linux.do](https://linux.do)
