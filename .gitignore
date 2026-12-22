@@ -1,0 +1,16 @@
+# Local toolchains, APK reverse-engineering workspace, and build outputs
+/tools/
+/work/
+/dist/
+
+# Never commit APKs, DEX dumps, caches, or temporary files
+*.apk
+*.apks
+*.xapk
+*.dex
+*.odex
+*.vdex
+*.dxc2
+*.tmp
+*.log
+.DS_Store

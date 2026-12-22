@@ -1,0 +1,6 @@
+id=wxpad_zygisk
+name=微信平板协同模式 (Zero-Hook Zygisk)
+version=v1.0.0
+versionCode=100
+author=Antigravity
+description=零Hook让微信将手机识别为平板/折叠屏协同端（支持手机+平板同登，界面100%保持原生手机竖屏排版，写时复制覆写属性后立即dlclose卸载，无LSPosed依赖）

@@ -1,0 +1,50 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install qemu-user-static for ARM64 Bionic unit tests
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y qemu-user-static
+
+      - name: Build, test, and package Magisk Zygisk module
+        env:
+          VERSION_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+        run: |
+          chmod +x ./module-src/build.sh
+          ./module-src/build.sh
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wxpad-zygisk-module
+          path: |
+            dist/wxpad-zygisk-*.zip
+            dist/wxpad-zygisk-*.zip.sha256
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/wxpad-zygisk-${{ github.ref_name }}.zip
+            dist/wxpad-zygisk-${{ github.ref_name }}.zip.sha256
