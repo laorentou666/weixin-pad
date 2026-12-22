@@ -140,8 +140,9 @@ done
 
 echo "=== [4/4] Packaging Magisk / KernelSU flashable ZIP ==="
 rm -rf "$BUILD_DIR/stage"
-mkdir -p "$BUILD_DIR/stage"
+mkdir -p "$BUILD_DIR/stage/zygisk"
 cp -a "$SRC_DIR/template/." "$BUILD_DIR/stage/"
+mkdir -p "$BUILD_DIR/stage/zygisk"
 cp -a "$BUILD_DIR/zygisk/arm64-v8a.so" "$BUILD_DIR/stage/zygisk/arm64-v8a.so"
 cp -a "$BUILD_DIR/zygisk/armeabi-v7a.so" "$BUILD_DIR/stage/zygisk/armeabi-v7a.so"
 
