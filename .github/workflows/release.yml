@@ -13,12 +13,18 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download Oxidized NDK (ONDK r31.0 linux-aarch64)
+        run: |
+          mkdir -p tools/ondk
+          curl -fSL "https://github.com/topjohnwu/ondk/releases/download/r31.0/ondk-r31.0-linux-aarch64.tar.xz" \
+            | tar -xJf - -C tools/ondk --strip-components=1
 
       - name: Build, test, and package Magisk Zygisk module
         env:

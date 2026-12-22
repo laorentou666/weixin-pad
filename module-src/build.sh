@@ -83,13 +83,13 @@ COMMON_CXXFLAGS=(
   -fno-exceptions
   -fno-rtti
   -fno-threadsafe-statics
-  -nostdlib++
   -Wall
   -Wextra
   -Werror
 )
 
 COMMON_LDFLAGS=(
+  -nostdlib++
   -Wl,-z,max-page-size=16384
   -Wl,-z,relro
   -Wl,-z,now
@@ -123,16 +123,19 @@ echo "=== [3/4] Auditing ELF exports, dependencies, and 16 KiB page alignment ==
 for abi in arm64-v8a armeabi-v7a; do
   SO_FILE="$BUILD_DIR/zygisk/$abi.so"
   echo "--- Auditing $abi.so ($(wc -c < "$SO_FILE") bytes) ---"
-  "$NDK_BIN/llvm-readelf" -d "$SO_FILE" | grep "NEEDED"
-  if "$NDK_BIN/llvm-readelf" -d "$SO_FILE" | grep -q "libc++"; then
+  DYN_OUT="$("$NDK_BIN/llvm-readelf" -d "$SO_FILE")"
+  SYM_OUT="$("$NDK_BIN/llvm-readelf" --dyn-syms "$SO_FILE")"
+  SEG_OUT="$("$NDK_BIN/llvm-readelf" -l "$SO_FILE")"
+  printf '%s\n' "$DYN_OUT" | grep "NEEDED"
+  if printf '%s\n' "$DYN_OUT" | grep -q "libc++"; then
     echo "ERROR: Unexpected libc++ dependency in $abi.so" >&2
     exit 1
   fi
-  if ! "$NDK_BIN/llvm-readelf" --dyn-syms "$SO_FILE" | grep -q "zygisk_module_entry"; then
+  if ! printf '%s\n' "$SYM_OUT" | grep -q "zygisk_module_entry"; then
     echo "ERROR: Missing exported zygisk_module_entry in $abi.so" >&2
     exit 1
   fi
-  "$NDK_BIN/llvm-readelf" -l "$SO_FILE" | grep "LOAD"
+  printf '%s\n' "$SEG_OUT" | grep "LOAD"
 done
 
 echo "=== [4/4] Packaging Magisk / KernelSU flashable ZIP ==="
